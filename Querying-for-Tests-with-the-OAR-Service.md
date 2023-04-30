@@ -1,3 +1,55 @@
+### Querying for tests
+To query for tests, send GET requests to the ``/tests``endpoint. The endpoint is quite flexible, so it felt like it 
+needed its own guide.
+
+The following is the Go model for the query format:
+
+``` go
+type TestQuery struct {
+	IDs            []uint64         `json:"ids,omitempty"`
+	Summaries      []string         `json:"summaries,omitempty"`
+	Outcomes       []string         `json:"outcomes,omitempty"`
+	Analyses       []string         `json:"analyses,omitempty"`
+	Resolutions    []string         `json:"resolutions,omitempty"`
+	CreatedBefore  *time.Time       `json:"createdBefore,omitempty"`
+	CreatedAfter   *time.Time       `json:"createdAfter,omitempty"`
+	ModifiedBefore *time.Time       `json:"modifiedBefore,omitempty"`
+	ModifiedAfter  *time.Time       `json:"modifiedAfter,omitempty"`
+	Docs           []map[string]any `json:"docs,omitempty"`
+}
+```
+
+To simply return all tests (there is a default limit of 250):
+
+```
+GET /tests
+Content-Type: application/json
+```
+
+Responses look like:
+
+``` json
+{
+  "count": 55,
+  "tests": [...]
+}
+```
+
+Tests will be returned will be returned with the most recent tests firsts.
+
+Test queries are paginated and URL parameters "offset" and "limit" can be used to interact.
+
+```
+GET /tests?limit=50&offset=5
+Content-Type: application/json
+```
+``` json
+{
+    "count": 50,
+    "tests": [...]
+}
+```
+
 #### Querying for tests
 Querying for tests can be done with the GET /tests endpoint. To send any query, what you first must do is encode your 
 query payload in base64 and send it as a query string. This is for compliance with OpenAPI V3 and HTTP 1.1. 
